@@ -1,0 +1,30 @@
+RAW (main Database)
+    .......>DBT_PMOHANTA(main Schema)
+         ........>CUSTOMER(Table_name)
+
+  1st ----- create a file format for the table data :
+
+CREATE OR REPLACE FILE FORMAT my_csv_ff
+TYPE = CSV
+FIELD_DELIMITER = ','
+SKIP_HEADER = 1
+FIELD_OPTIONALLY_ENCLOSED_BY = '"'
+COMPRESSION = NONE;
+
+  2nd ------create a internal stage for loading that file :
+
+  create or replace stage int_stage 
+file_format=my_csv_ff;
+
+  3rd------now run the copy into command for loading the data from table  to stage :
+COPY INTO @int_stage/customer_data/
+FROM raw.dbt_pmohanta.customer
+FILE_FORMAT = (FORMAT_NAME = my_csv_ff)
+HEADER = TRUE
+OVERWRITE = TRUE;
+   4th -------run the list command :
+      LIST @int_stage/customer_data/;
+  5th-------now run the GET command using snowsql in powershell for  store the data into local file  :
+    GET @int_stage/customer_data/data_0_0_0.csv
+'file://C:/Users/Pronit Mohanta/OneDrive/Desktop/snowflake unloading/';
+     
